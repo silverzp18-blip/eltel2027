@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#176b55">
+<title>הזמנת רכש</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f7f6;color:#1f2933;font-family:Arial,sans-serif;padding:20px}
+  main{max-width:620px;margin:24px auto;background:#fff;border-radius:18px;padding:24px;box-shadow:0 8px 28px #173b3212}
+  h1{margin:0 0 8px;font-size:27px}
+  .sub{color:#66736f;margin:0 0 22px;font-size:14px}
+  label{display:block;font-weight:700;margin:16px 0 7px}
+  input{font:inherit;border:1px solid #ccd6d2;border-radius:9px;padding:12px;width:100%;min-width:0;background:white}
+  input:focus{outline:2px solid #9bd4c2;border-color:#176b55}
+  .item{display:grid;grid-template-columns:1fr 115px;gap:10px;margin:9px 0}
+  .item-head{display:grid;grid-template-columns:1fr 115px;gap:10px;color:#66736f;font-size:12px;margin-top:20px}
+  button{width:100%;border:0;border-radius:11px;background:#176b55;color:white;font-weight:700;font-size:17px;padding:15px;margin-top:22px;cursor:pointer}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .hint{font-size:12px;color:#66736f;line-height:1.5;margin-top:12px}
+  @media(max-width:420px){body{padding:10px}main{padding:18px}.item,.item-head{grid-template-columns:1fr 90px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>הזמנת רכש</h1>
+  <p class="sub">ממלאים את פרטי ההזמנה ושולחים בוואטסאפ.</p>
+  <label for="date">תאריך ההזמנה</label>
+  <input id="date" type="date" required>
+  <div class="item-head"><span>שם המוצר</span><span>כמות</span></div>
+  <section id="items" aria-label="עד 10 מוצרים"></section>
+  <label for="notes">הערות (לא חובה)</label>
+  <input id="notes" type="text" placeholder="הערות נוספות להזמנה">
+  <button id="send" type="button">שליחת הזמנה בוואטסאפ</button>
+  <p class="hint">בלחיצה ייפתח WhatsApp עם פרטי ההזמנה. יש לבדוק את ההודעה וללחוץ על שליחה בתוך WhatsApp.</p>
+</main>
+<script>
+  const itemsEl = document.getElementById('items');
+  for (let i=1; i<=10; i++) {
+    const row = document.createElement('div');
+    row.className = 'item';
+    row.innerHTML = `<input type="text" aria-label="שם מוצר ${i}" placeholder="מוצר ${i}" class="product"><input type="number" aria-label="כמות מוצר ${i}" placeholder="כמות" class="quantity" min="1" step="any">`;
+    itemsEl.appendChild(row);
+  }
+  const dateEl = document.getElementById('date');
+  const now = new Date();
+  const localDate = new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  dateEl.value = localDate;
+  document.getElementById('send').addEventListener('click', () => {
+    const products = [...document.querySelectorAll('.product')];
+    const quantities = [...document.querySelectorAll('.quantity')];
+    const lines = [];
+    for (let i=0; i<10; i++) {
+      const name = products[i].value.trim();
+      const qty = quantities[i].value.trim();
+      if (name && qty) lines.push(`${lines.length+1}. ${name} – כמות: ${qty}`);
+      else if (name || qty) {
+        alert(`נא להשלים גם שם מוצר וגם כמות בשורה ${i+1}.`);
+        (name ? quantities[i] : products[i]).focus();
+        return;
+      }
+    }
+    if (!lines.length) { alert('נא למלא לפחות מוצר אחד וכמות.'); return; }
+    if (!dateEl.value) { alert('נא לבחור תאריך.'); dateEl.focus(); return; }
+    const notes = document.getElementById('notes').value.trim();
+    const message = `הזמנת רכש\nתאריך: ${dateEl.value}\n\n${lines.join('\n')}${notes ? '\n\nהערות: '+notes : ''}`;
+    const url = 'https://wa.me/972515030570?text=' + encodeURIComponent(message);
+    window.location.href = url;
+  });
+</script>
+</body>
+</html>
